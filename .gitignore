@@ -1,0 +1,5 @@
+/semver-changelog-check
+*.test
+*.out
+coverage.out
+.DS_Store

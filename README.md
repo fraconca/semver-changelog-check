@@ -1,2 +1,77 @@
 # semver-changelog-check
-SemVer Changelog Check
+
+A small Go CLI that enforces **Semantic Versioning** and
+**Keep a Changelog** discipline, with ISO 8601 dates (`YYYY-MM-DD`).
+
+Clear versions, unambiguous dates and changes humans can read. This tool
+is the executable companion to those three ideas: it validates your
+`CHANGELOG.md`, checks version precedence and suggests the next version
+from what is sitting in `Unreleased`.
+
+## Usage
+
+```bash
+go install github.com/fraconca/semver-changelog-check/cmd/semver-changelog-check@latest
+
+semver-changelog-check check              # validate ./CHANGELOG.md
+semver-changelog-check check --json       # same, as JSON for CI
+semver-changelog-check next               # suggest next version from Unreleased
+semver-changelog-check version v1.2.3-rc.1+build.5
+semver-changelog-check compare 1.0.0-alpha 1.0.0
+semver-changelog-check bump minor 1.2.3
+```
+
+`check` exits non-zero and prints one problem per line, with line
+numbers, when the changelog breaks the format:
+
+```text
+CHANGELOG.md: line 9: release 1.0.0 date "15/12/2026" is not a valid ISO 8601 date (YYYY-MM-DD)
+CHANGELOG.md: line 14: unknown category "New stuff"; Keep a Changelog defines: Added, Changed, Deprecated, Removed, Fixed, Security
+CHANGELOG.md: line 20: releases out of order: 2.0.0 should come before 1.0.0 (newest first)
+```
+
+## What it validates
+
+- `# Changelog` title and a leading `## [Unreleased]` section.
+- Release headings as `## [X.Y.Z] - YYYY-MM-DD`, with strict SemVer
+  versions and real ISO 8601 dates.
+- Only the six Keep a Changelog categories: Added, Changed, Deprecated,
+  Removed, Fixed, Security.
+- No duplicate releases, newest version first.
+- SemVer precedence exactly as specified, including the prerelease
+  chain `1.0.0-alpha < 1.0.0-alpha.1 < 1.0.0-beta < 1.0.0-rc.1 < 1.0.0`
+  and build metadata ignored in comparisons.
+
+## Next-version suggestion
+
+`next` reads the `Unreleased` section and applies the SemVer contract:
+
+| Unreleased contains | Bump |
+|---|---|
+| Removed or Changed | major (minor before 1.0.0) |
+| Added or Deprecated | minor |
+| Fixed or Security only | patch |
+
+The suggestion is a starting point for a human decision, not a release
+automation: only you know whether a change truly breaks your consumers.
+
+## Development
+
+No third-party dependencies. Go 1.22 or newer.
+
+```bash
+go test ./...
+go vet ./...
+go run ./cmd/semver-changelog-check check   # dogfoods its own CHANGELOG.md
+```
+
+## Roadmap
+
+- `release` command: move Unreleased into a dated version section.
+- Compare-tag links validation (`[1.2.0]: https://.../compare/...`).
+- Conventional Commits cross-check against changelog entries.
+- Reusable GitHub Action wrapping `check`.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
