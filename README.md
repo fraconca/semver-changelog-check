@@ -1,4 +1,4 @@
-# semver-changelog-check
+# SemVer Changelog ISO 8601 Check
 
 A small Go CLI that enforces **Semantic Versioning** and
 **Keep a Changelog** discipline, with ISO 8601 dates (`YYYY-MM-DD`).
