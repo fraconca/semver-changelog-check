@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Short name `svc-check`, installed as a symlink, which runs `check` on its own.
+- `init` command creating a starter CHANGELOG.md, and a friendly message with next steps when no changelog is found instead of a raw OS error.
+
+### Fixed
+
+- `update` no longer uses the rate-limited GitHub API to find the latest release.
+
 ## [0.2.0] - 2026-12-15
 
 ### Added

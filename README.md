@@ -2,12 +2,6 @@
 
 # semver-changelog-check
 
-![Go](https://img.shields.io/badge/Go-1.22%2B-00ADD8?style=for-the-badge&logo=go&logoColor=white)
-![Version](https://img.shields.io/badge/Version-0.2.0-0F766E?style=for-the-badge&logo=semanticrelease&logoColor=white)
-![SemVer](https://img.shields.io/badge/SemVer-2.0.0-2563EB?style=for-the-badge&logo=semver&logoColor=white)
-![Keep a Changelog](https://img.shields.io/badge/Keep%20a%20Changelog-1.1.0-E05735?style=for-the-badge&logo=keepachangelog&logoColor=white)
-![License](https://img.shields.io/badge/License-MIT-F59E0B?style=for-the-badge&logo=opensourceinitiative&logoColor=white)
-
 A small Go CLI that enforces **Semantic Versioning** and
 **Keep a Changelog** discipline, with ISO 8601 dates (`YYYY-MM-DD`).
 
@@ -38,11 +32,16 @@ Windows binaries are on the releases page. To update later:
 semver-changelog-check update
 ```
 
+The installer also creates the short name `svc-check`, which means
+"check" on its own: `svc-check` validates `./CHANGELOG.md`,
+`svc-check --json` and `svc-check path/to/CHANGELOG.md` work too, and
+every subcommand remains available under either name.
+
 ## Usage
 
-### Quick reference
-
 ```bash
+
+semver-changelog-check init               # create a starter CHANGELOG.md
 semver-changelog-check check              # validate ./CHANGELOG.md
 semver-changelog-check check --json       # same, as JSON for CI
 semver-changelog-check next               # suggest next version from Unreleased
@@ -61,52 +60,6 @@ CHANGELOG.md: line 9: release 1.0.0 date "15/12/2026" is not a valid ISO 8601 da
 CHANGELOG.md: line 14: unknown category "New stuff"; Keep a Changelog defines: Added, Changed, Deprecated, Removed, Fixed, Security
 CHANGELOG.md: line 20: releases out of order: 2.0.0 should come before 1.0.0 (newest first)
 ```
-
-### Step-by-step workflow
-
-1. **Validate your changelog locally** as you write entries under `## [Unreleased]`:
-
-   ```bash
-   semver-changelog-check check
-   ```
-
-   Fix any formatting, date, category, or ordering issues reported with exact line numbers before committing.
-
-2. **Automate validation in CI** using `--json` so pipelines can parse failures cleanly and block malformed changelogs:
-
-   ```bash
-   semver-changelog-check check --json
-   ```
-
-3. **Preview the next version** based on what is currently in `## [Unreleased]`:
-
-   ```bash
-   semver-changelog-check next
-   ```
-
-   Use this to sanity-check whether your unreleased `Added`, `Changed`, `Removed`, or `Fixed` items warrant a `patch`, `minor`, or `major` bump.
-
-4. **Dry-run the release** to inspect the exact diff before modifying `CHANGELOG.md`:
-
-   ```bash
-   semver-changelog-check release --dry-run
-   ```
-
-5. **Promote `Unreleased` into a dated release** once you are happy with the preview:
-
-   ```bash
-   semver-changelog-check release
-   ```
-
-   Override the suggested version or today's date when needed with `--version` and `--date YYYY-MM-DD`.
-
-6. **Use the SemVer utilities in scripts** whenever you need to parse, compare, or bump version strings without extra tooling:
-
-   ```bash
-   semver-changelog-check version v1.2.3-rc.1+build.5
-   semver-changelog-check compare 1.0.0-alpha 1.0.0
-   semver-changelog-check bump minor 1.2.3
-   ```
 
 ## What it validates
 
@@ -163,8 +116,3 @@ go run ./cmd/semver-changelog-check check   # dogfoods its own CHANGELOG.md
 ## License
 
 MIT. See [LICENSE](LICENSE).
-
-## Contact & Questions
-
-[!(https://img.shields.io/badge/X-@FraConca-000000?style=for-the-badge&logo=x&logoColor=white)](https://x.com/FraConca)
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-Flavio%20Conca-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/flavio-conca/)

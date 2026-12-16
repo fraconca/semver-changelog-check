@@ -45,8 +45,9 @@ fi
 tar -xzf "$asset"
 mkdir -p "$INSTALL_DIR"
 install -m 0755 semver-changelog-check "$INSTALL_DIR/semver-changelog-check"
+ln -sf semver-changelog-check "$INSTALL_DIR/svc-check"
 
-echo "Installed to $INSTALL_DIR/semver-changelog-check"
+echo "Installed to $INSTALL_DIR/semver-changelog-check (short name: svc-check)"
 case ":$PATH:" in
   *":$INSTALL_DIR:"*) ;;
   *) echo "Note: $INSTALL_DIR is not on your PATH. Add: export PATH=\"$INSTALL_DIR:\$PATH\"" ;;
