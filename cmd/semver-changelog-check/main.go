@@ -35,6 +35,8 @@ func main() {
 		err = runCompare(os.Args[2:])
 	case "bump":
 		err = runBump(os.Args[2:])
+	case "update":
+		os.Exit(runUpdate())
 	case "--version", "-version":
 		fmt.Println("semver-changelog-check v" + version)
 	case "-h", "--help", "help":
@@ -59,6 +61,7 @@ Commands:
   release [path]          Move Unreleased into a dated release section
   version <v>             Validate and normalize a semantic version
   compare <a> <b>         Print -1, 0 or 1 by SemVer precedence
+  update                  Update to the latest release
   bump <major|minor|patch> <v>
                           Print the next version after a bump
 
