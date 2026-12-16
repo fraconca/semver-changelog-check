@@ -8,6 +8,7 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"path/filepath"
 	"time"
 
 	"github.com/fraconca/semver-changelog-check/internal/changelog"
@@ -17,6 +18,15 @@ import (
 const version = "0.2.0"
 
 func main() {
+	// Invoked as svc-check, the short name means "check": svc-check alone
+	// validates ./CHANGELOG.md, svc-check --json and svc-check path work
+	// too, and every subcommand remains available.
+	if filepath.Base(os.Args[0]) == "svc-check" {
+		known := map[string]bool{"init": true, "check": true, "next": true, "release": true, "version": true, "compare": true, "bump": true, "update": true, "--version": true, "-version": true, "-h": true, "--help": true, "help": true}
+		if len(os.Args) < 2 || !known[os.Args[1]] {
+			os.Args = append([]string{os.Args[0], "check"}, os.Args[1:]...)
+		}
+	}
 	if len(os.Args) < 2 {
 		usage()
 		os.Exit(2)

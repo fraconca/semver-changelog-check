@@ -30,6 +30,11 @@ Windows binaries are on the releases page. To update later:
 semver-changelog-check update
 ```
 
+The installer also creates the short name `svc-check`, which means
+"check" on its own: `svc-check` validates `./CHANGELOG.md`,
+`svc-check --json` and `svc-check path/to/CHANGELOG.md` work too, and
+every subcommand remains available under either name.
+
 ## Usage
 
 ```bash
