@@ -1,3 +1,5 @@
+![semver-changelog-check](assets/cover.jpg)
+
 # semver-changelog-check
 
 ![Go](https://img.shields.io/badge/Go-1.22%2B-00ADD8?style=for-the-badge&logo=go&logoColor=white)
