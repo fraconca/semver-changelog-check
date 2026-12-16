@@ -23,6 +23,8 @@ func main() {
 	}
 	var err error
 	switch os.Args[1] {
+	case "init":
+		err = runInit(os.Args[2:])
 	case "check":
 		err = runCheck(os.Args[2:])
 	case "next":
@@ -56,6 +58,7 @@ func usage() {
 	fmt.Fprintf(os.Stderr, `Usage: semver-changelog-check <command> [arguments]
 
 Commands:
+  init [path]             Create a starter CHANGELOG.md in Keep a Changelog format
   check [path]            Validate a CHANGELOG.md (default: CHANGELOG.md)
   next [path]             Suggest the next version from the Unreleased section
   release [path]          Move Unreleased into a dated release section
@@ -94,7 +97,7 @@ func loadChangelog(args []string) (*changelog.Document, string, bool, error) {
 	if fs.NArg() > 0 {
 		path = fs.Arg(0)
 	}
-	content, err := os.ReadFile(path)
+	content, err := readChangelog(path)
 	if err != nil {
 		return nil, path, *asJSON, err
 	}
@@ -210,7 +213,7 @@ func runRelease(args []string) error {
 	if fs.NArg() > 0 {
 		path = fs.Arg(0)
 	}
-	content, err := os.ReadFile(path)
+	content, err := readChangelog(path)
 	if err != nil {
 		return err
 	}
@@ -246,5 +249,52 @@ func runRelease(args []string) error {
 		return err
 	}
 	fmt.Printf("%s: released %s on %s\n", path, version, *dateFlag)
+	return nil
+}
+
+// readChangelog reads the changelog, turning a missing file into a
+// message that says what to do next instead of a raw OS error.
+func readChangelog(path string) ([]byte, error) {
+	content, err := os.ReadFile(path)
+	if err != nil {
+		if os.IsNotExist(err) {
+			return nil, fmt.Errorf("no changelog found at %s\n\n"+
+				"This directory does not have one yet, or you are not at the project root.\n"+
+				"Create a starter file with:\n\n"+
+				"  semver-changelog-check init\n\n"+
+				"Or point at an existing file:\n\n"+
+				"  semver-changelog-check check path/to/CHANGELOG.md", path)
+		}
+		return nil, fmt.Errorf("could not read %s: %w", path, err)
+	}
+	return content, nil
+}
+
+const starterChangelog = `# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+
+- First entry. Describe changes for humans, not machines.
+`
+
+func runInit(args []string) error {
+	path := "CHANGELOG.md"
+	if len(args) > 0 {
+		path = args[0]
+	}
+	if _, err := os.Stat(path); err == nil {
+		return fmt.Errorf("%s already exists, refusing to overwrite it", path)
+	}
+	if err := os.WriteFile(path, []byte(starterChangelog), 0o644); err != nil {
+		return fmt.Errorf("could not create %s: %w", path, err)
+	}
+	fmt.Printf("Created %s\n\nNext steps:\n  semver-changelog-check check\n  semver-changelog-check release --dry-run\n", path)
 	return nil
 }
