@@ -1,5 +1,11 @@
 # SemVer Changelog ISO 8601 Check
 
+![Go](https://img.shields.io/badge/Go-1.22%2B-00ADD8?style=for-the-badge&logo=go&logoColor=white)
+![Version](https://img.shields.io/badge/Version-0.3.1-0F766E?style=for-the-badge&logo=semanticrelease&logoColor=white)
+![SemVer](https://img.shields.io/badge/SemVer-2.0.0-2563EB?style=for-the-badge&logo=semver&logoColor=white)
+![Keep a Changelog](https://img.shields.io/badge/Keep%20a%20Changelog-1.1.0-E05735?style=for-the-badge&logo=keepachangelog&logoColor=white)
+![License](https://img.shields.io/badge/License-MIT-F59E0B?style=for-the-badge&logo=opensourceinitiative&logoColor=white)
+
 A small Go CLI that enforces **Semantic Versioning** and
 **Keep a Changelog** discipline, with ISO 8601 dates (`YYYY-MM-DD`).
 
@@ -252,3 +258,8 @@ Layout:
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+## Contact & Questions
+
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Flavio%20Conca-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/flavio-conca/)
+[![X](https://img.shields.io/badge/X-@FraConca-000000?style=for-the-badge&logo=x&logoColor=white)](https://x.com/FraConca)
