@@ -48,7 +48,7 @@ Windows binaries (`.zip`) are on the
 ## Updating
 
 ```bash
-semver-changelog-check update
+svc-check update
 ```
 
 `update` checks the latest GitHub release, downloads the package for
@@ -84,18 +84,18 @@ error: no changelog found at CHANGELOG.md
 This directory does not have one yet, or you are not at the project root.
 Create a starter file with:
 
-  semver-changelog-check init
+  svc-check init
 
 Or point at an existing file:
 
-  semver-changelog-check check path/to/CHANGELOG.md
+  svc-check path/to/CHANGELOG.md
 ```
 
 `init` writes a starter `CHANGELOG.md` in Keep a Changelog format and
 refuses to overwrite an existing file:
 
 ```bash
-semver-changelog-check init
+svc-check init
 svc-check
 ```
 
@@ -107,15 +107,15 @@ Every subcommand works under both names. `svc-check` alone is
 | Command | What it does |
 |---|---|
 | `svc-check [path] [--json]` | Validate a changelog (default `./CHANGELOG.md`) |
-| `semver-changelog-check init [path]` | Create a starter changelog, never overwriting |
-| `semver-changelog-check check [path] [--json]` | Same as `svc-check` |
-| `semver-changelog-check next [path] [--json]` | Suggest the next version from `Unreleased` |
-| `semver-changelog-check release [--version X.Y.Z] [--date YYYY-MM-DD] [--dry-run]` | Promote `Unreleased` into a dated release section |
-| `semver-changelog-check version <v>` | Parse and normalise a version |
-| `semver-changelog-check compare <a> <b>` | Print `-1`, `0` or `1` by SemVer precedence |
-| `semver-changelog-check bump <major\|minor\|patch> <v>` | Print the bumped version |
-| `semver-changelog-check update` | Self-update to the latest release |
-| `semver-changelog-check --version` | Print the tool version |
+| `svc-check init [path]` | Create a starter changelog, never overwriting |
+| `svc-check [path] [--json]` | Same as `svc-check` |
+| `svc-check next [path] [--json]` | Suggest the next version from `Unreleased` |
+| `svc-check release [--version X.Y.Z] [--date YYYY-MM-DD] [--dry-run]` | Promote `Unreleased` into a dated release section |
+| `svc-check version <v>` | Parse and normalise a version |
+| `svc-check compare <a> <b>` | Print `-1`, `0` or `1` by SemVer precedence |
+| `svc-check bump <major\|minor\|patch> <v>` | Print the bumped version |
+| `svc-check update` | Self-update to the latest release |
+| `svc-check --version` | Print the tool version |
 
 ## What `check` validates
 
@@ -169,9 +169,9 @@ rest of the file verbatim: prose, entry wording and links are
 untouched.
 
 ```bash
-semver-changelog-check release --dry-run   # preview, writes nothing
-semver-changelog-check release             # suggested version, today's date
-semver-changelog-check release --version 1.0.0 --date 2026-12-16
+svc-check release --dry-run   # preview, writes nothing
+svc-check release             # suggested version, today's date
+svc-check release --version 1.0.0 --date 2026-12-16
 ```
 
 It refuses, with a plain-language explanation, when:
@@ -185,13 +185,13 @@ It refuses, with a plain-language explanation, when:
 ## Version utilities
 
 ```bash
-$ semver-changelog-check version v1.2.3-rc.1+build.5
+$ svc-check version v1.2.3-rc.1+build.5
 1.2.3-rc.1+build.5
 
-$ semver-changelog-check compare 1.0.0-alpha 1.0.0
+$ svc-check compare 1.0.0-alpha 1.0.0
 -1
 
-$ semver-changelog-check bump minor 1.2.3
+$ svc-check bump minor 1.2.3
 1.3.0
 ```
 
@@ -230,7 +230,7 @@ newer.
 ```bash
 go test ./...
 go vet ./...
-go run ./cmd/semver-changelog-check check   # dogfoods its own CHANGELOG.md
+go run ./cmd/svc-check   # dogfoods its own CHANGELOG.md
 ```
 
 Layout:
