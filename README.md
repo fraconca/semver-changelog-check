@@ -1,5 +1,3 @@
-![semver-changelog-check](assets/cover.jpg)
-
 # semver-changelog-check
 
 A small Go CLI that enforces **Semantic Versioning** and
@@ -7,53 +5,132 @@ A small Go CLI that enforces **Semantic Versioning** and
 
 Clear versions, unambiguous dates and changes humans can read. This tool
 is the executable companion to those three ideas: it validates your
-`CHANGELOG.md`, checks version precedence and suggests the next version
-from what is sitting in `Unreleased`.
+`CHANGELOG.md`, suggests the next version from what is sitting in
+`Unreleased`, promotes `Unreleased` into a dated release section, and
+answers SemVer questions (parse, compare, bump) from the command line.
+
+It is also the tool used to release itself: its own
+[CHANGELOG.md](CHANGELOG.md) is validated by `svc-check` and every
+version section in it was promoted by the `release` command.
 
 ## Install
 
 One line, no Go required (macOS and Linux). The installer detects your
 OS and architecture, downloads the release binary, verifies its SHA-256
-checksum and installs it to `~/.local/bin`:
+checksum against `checksums.txt` and installs it to `~/.local/bin`
+(override with `INSTALL_DIR`):
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/fraconca/semver-changelog-check/main/install.sh | sh
 ```
 
-With Go installed:
+It installs two names for the same binary:
+
+- `semver-changelog-check`, the full name, with subcommands.
+- `svc-check`, the short name, which means "check" on its own.
+
+If `~/.local/bin` is not on your `PATH`, the installer tells you the
+line to add to your shell profile.
+
+With Go installed instead:
 
 ```bash
 go install github.com/fraconca/semver-changelog-check/cmd/semver-changelog-check@latest
 ```
 
-Windows binaries are on the releases page. To update later:
+Note that `go install` puts the binary in `~/go/bin`, which is not on
+the default macOS `PATH`, and it does not create the `svc-check` short
+name. The one-line installer is the recommended path.
+
+Windows binaries (`.zip`) are on the
+[releases page](https://github.com/fraconca/semver-changelog-check/releases).
+
+## Updating
 
 ```bash
 semver-changelog-check update
 ```
 
-The installer also creates the short name `svc-check`, which means
-"check" on its own: `svc-check` validates `./CHANGELOG.md`,
-`svc-check --json` and `svc-check path/to/CHANGELOG.md` work too, and
-every subcommand remains available under either name.
+`update` checks the latest GitHub release, downloads the package for
+your platform, verifies its SHA-256 checksum (and refuses to install
+on a missing or mismatched checksum) and replaces the running binary
+in place. The `svc-check` short name keeps working because it points
+at the same file.
 
-## Usage
+## Quick start
+
+In a project that already has a changelog:
 
 ```bash
-
-semver-changelog-check init               # create a starter CHANGELOG.md
-semver-changelog-check check              # validate ./CHANGELOG.md
-semver-changelog-check check --json       # same, as JSON for CI
-semver-changelog-check next               # suggest next version from Unreleased
-semver-changelog-check release --dry-run  # preview moving Unreleased to a release
-semver-changelog-check release            # do it, with the suggested version
-semver-changelog-check version v1.2.3-rc.1+build.5
-semver-changelog-check compare 1.0.0-alpha 1.0.0
-semver-changelog-check bump minor 1.2.3
+$ svc-check
+CHANGELOG.md: OK (4 release sections)
 ```
 
-`check` exits non-zero and prints one problem per line, with line
-numbers, when the changelog breaks the format:
+That is the whole daily workflow: `svc-check` validates
+`./CHANGELOG.md`. It also accepts a path and a JSON flag:
+
+```bash
+svc-check path/to/CHANGELOG.md
+svc-check --json
+```
+
+In a project without a changelog yet, the error explains the next
+step instead of dumping a raw system message:
+
+```text
+$ svc-check
+error: no changelog found at CHANGELOG.md
+
+This directory does not have one yet, or you are not at the project root.
+Create a starter file with:
+
+  semver-changelog-check init
+
+Or point at an existing file:
+
+  semver-changelog-check check path/to/CHANGELOG.md
+```
+
+`init` writes a starter `CHANGELOG.md` in Keep a Changelog format and
+refuses to overwrite an existing file:
+
+```bash
+semver-changelog-check init
+svc-check
+```
+
+## Commands
+
+Every subcommand works under both names. `svc-check` alone is
+`check`; `svc-check next`, `svc-check release` and so on work too.
+
+| Command | What it does |
+|---|---|
+| `svc-check [path] [--json]` | Validate a changelog (default `./CHANGELOG.md`) |
+| `semver-changelog-check init [path]` | Create a starter changelog, never overwriting |
+| `semver-changelog-check check [path] [--json]` | Same as `svc-check` |
+| `semver-changelog-check next [path] [--json]` | Suggest the next version from `Unreleased` |
+| `semver-changelog-check release [--version X.Y.Z] [--date YYYY-MM-DD] [--dry-run]` | Promote `Unreleased` into a dated release section |
+| `semver-changelog-check version <v>` | Parse and normalise a version |
+| `semver-changelog-check compare <a> <b>` | Print `-1`, `0` or `1` by SemVer precedence |
+| `semver-changelog-check bump <major\|minor\|patch> <v>` | Print the bumped version |
+| `semver-changelog-check update` | Self-update to the latest release |
+| `semver-changelog-check --version` | Print the tool version |
+
+## What `check` validates
+
+- A `# Changelog` title and a leading `## [Unreleased]` section.
+- Release headings exactly as `## [X.Y.Z] - YYYY-MM-DD`, with strict
+  Semantic Versioning 2.0.0 versions and real ISO 8601 dates. A
+  heading missing the brackets, a date like `15/12/2026`, or an
+  impossible date like `2026-02-30` are all reported.
+- Only the six Keep a Changelog categories: Added, Changed,
+  Deprecated, Removed, Fixed, Security.
+- No duplicate release versions.
+- Releases in newest-first order.
+
+Problems are printed one per line, with line numbers, and the exit
+code is non-zero, so it drops straight into CI:
 
 ```text
 CHANGELOG.md: line 9: release 1.0.0 date "15/12/2026" is not a valid ISO 8601 date (YYYY-MM-DD)
@@ -61,17 +138,11 @@ CHANGELOG.md: line 14: unknown category "New stuff"; Keep a Changelog defines: A
 CHANGELOG.md: line 20: releases out of order: 2.0.0 should come before 1.0.0 (newest first)
 ```
 
-## What it validates
+With `--json`, the same result comes out as structured data:
 
-- `# Changelog` title and a leading `## [Unreleased]` section.
-- Release headings as `## [X.Y.Z] - YYYY-MM-DD`, with strict SemVer
-  versions and real ISO 8601 dates.
-- Only the six Keep a Changelog categories: Added, Changed, Deprecated,
-  Removed, Fixed, Security.
-- No duplicate releases, newest version first.
-- SemVer precedence exactly as specified, including the prerelease
-  chain `1.0.0-alpha < 1.0.0-alpha.1 < 1.0.0-beta < 1.0.0-rc.1 < 1.0.0`
-  and build metadata ignored in comparisons.
+```bash
+svc-check --json
+```
 
 ## Next-version suggestion
 
@@ -82,24 +153,79 @@ CHANGELOG.md: line 20: releases out of order: 2.0.0 should come before 1.0.0 (ne
 | Removed or Changed | major (minor before 1.0.0) |
 | Added or Deprecated | minor |
 | Fixed or Security only | patch |
+| Nothing yet, no prior release | suggests `0.1.0` |
+| Empty Unreleased | no suggestion |
 
-The suggestion is a starting point for a human decision, not a release
-automation: only you know whether a change truly breaks your consumers.
+The suggestion is a starting point for a human decision, not release
+automation: only you know whether a change truly breaks your
+consumers. `--json` includes the reasoning, so scripts can show why a
+version was suggested.
 
 ## Releasing
 
-`release` promotes the `Unreleased` section into a dated version
+`release` promotes the `Unreleased` entries into a dated version
 section and leaves a fresh empty `Unreleased` above it, preserving the
-rest of the file verbatim. Without flags it uses the `next` suggestion
-and today's date; `--version` and `--date YYYY-MM-DD` override both,
-and `--dry-run` prints the result instead of writing. It refuses an
-empty `Unreleased`, a version that does not move past the latest
-release, and a changelog that `check` would reject, so a release never
-produces a file the tool itself considers broken.
+rest of the file verbatim: prose, entry wording and links are
+untouched.
+
+```bash
+semver-changelog-check release --dry-run   # preview, writes nothing
+semver-changelog-check release             # suggested version, today's date
+semver-changelog-check release --version 1.0.0 --date 2026-12-16
+```
+
+It refuses, with a plain-language explanation, when:
+
+- `Unreleased` is empty (nothing to release),
+- the version does not move past the latest release,
+- the date is not ISO 8601, or the version carries build metadata,
+- the changelog is one that `check` would reject, so a release never
+  produces a file the tool itself considers broken.
+
+## Version utilities
+
+```bash
+$ semver-changelog-check version v1.2.3-rc.1+build.5
+1.2.3-rc.1+build.5
+
+$ semver-changelog-check compare 1.0.0-alpha 1.0.0
+-1
+
+$ semver-changelog-check bump minor 1.2.3
+1.3.0
+```
+
+Parsing is strict SemVer 2.0.0, with an optional leading `v`
+normalised away. Precedence follows the specification exactly,
+including the prerelease chain
+`1.0.0-alpha < 1.0.0-alpha.1 < 1.0.0-beta < 1.0.0-rc.1 < 1.0.0`, and
+build metadata is ignored in comparisons. `bump` drops prerelease and
+build metadata, as a fresh release should.
+
+## Exit codes
+
+| Code | Meaning |
+|---|---|
+| 0 | OK |
+| 1 | Changelog problems found, or a runtime error |
+| 2 | Usage error (unknown command or flag, invalid version) |
+
+## CI usage
+
+```yaml
+- name: Validate changelog
+  run: |
+    curl -fsSL https://raw.githubusercontent.com/fraconca/semver-changelog-check/main/install.sh | sh
+    svc-check
+```
+
+Pin a version in CI with `VERSION=v0.3.0` before the installer if you
+want reproducible builds.
 
 ## Development
 
-No third-party dependencies. Go 1.22 or newer.
+No third-party dependencies; the standard library only. Go 1.22 or
+newer.
 
 ```bash
 go test ./...
@@ -107,9 +233,19 @@ go vet ./...
 go run ./cmd/semver-changelog-check check   # dogfoods its own CHANGELOG.md
 ```
 
+Layout:
+
+- `cmd/semver-changelog-check/` — CLI entry point and self-update.
+- `internal/semver/` — strict SemVer parsing, precedence and bumping.
+- `internal/changelog/` — Keep a Changelog parsing, next-version
+  suggestion and release promotion.
+- `install.sh`, `scripts/build-release.sh` — one-line installer and
+  the five-platform release build (macOS, Linux, Windows).
+
 ## Roadmap
 
-- Compare-tag links validation (`[1.2.0]: https://.../compare/...`).
+- Compare-tag links validation (`[1.2.0]: https://.../compare/...`),
+  and generating the new link on `release`.
 - Conventional Commits cross-check against changelog entries.
 - Reusable GitHub Action wrapping `check`.
 
