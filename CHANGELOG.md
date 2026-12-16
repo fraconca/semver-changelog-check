@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-15
+
 ### Added
 
 - One-line `install.sh`, prebuilt release binaries for five platforms with SHA-256 checksums, and a self-update command, `semver-changelog-check update`.
