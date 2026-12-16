@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `release` command promoting the Unreleased section into a dated
+  version section, with `--version`, `--date` and `--dry-run` flags.
+  It defaults to the `next` suggestion and today's date, preserves the
+  rest of the file verbatim, and refuses an empty Unreleased, a
+  version that does not move past the latest release, or a changelog
+  that `check` would reject.
+
 ## [0.1.0] - 2026-12-15
 
 ### Added

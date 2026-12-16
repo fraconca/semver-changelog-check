@@ -16,6 +16,8 @@ go install github.com/fraconca/semver-changelog-check/cmd/semver-changelog-check
 semver-changelog-check check              # validate ./CHANGELOG.md
 semver-changelog-check check --json       # same, as JSON for CI
 semver-changelog-check next               # suggest next version from Unreleased
+semver-changelog-check release --dry-run  # preview moving Unreleased to a release
+semver-changelog-check release            # do it, with the suggested version
 semver-changelog-check version v1.2.3-rc.1+build.5
 semver-changelog-check compare 1.0.0-alpha 1.0.0
 semver-changelog-check bump minor 1.2.3
@@ -55,6 +57,17 @@ CHANGELOG.md: line 20: releases out of order: 2.0.0 should come before 1.0.0 (ne
 The suggestion is a starting point for a human decision, not a release
 automation: only you know whether a change truly breaks your consumers.
 
+## Releasing
+
+`release` promotes the `Unreleased` section into a dated version
+section and leaves a fresh empty `Unreleased` above it, preserving the
+rest of the file verbatim. Without flags it uses the `next` suggestion
+and today's date; `--version` and `--date YYYY-MM-DD` override both,
+and `--dry-run` prints the result instead of writing. It refuses an
+empty `Unreleased`, a version that does not move past the latest
+release, and a changelog that `check` would reject, so a release never
+produces a file the tool itself considers broken.
+
 ## Development
 
 No third-party dependencies. Go 1.22 or newer.
@@ -67,7 +80,6 @@ go run ./cmd/semver-changelog-check check   # dogfoods its own CHANGELOG.md
 
 ## Roadmap
 
-- `release` command: move Unreleased into a dated version section.
 - Compare-tag links validation (`[1.2.0]: https://.../compare/...`).
 - Conventional Commits cross-check against changelog entries.
 - Reusable GitHub Action wrapping `check`.
