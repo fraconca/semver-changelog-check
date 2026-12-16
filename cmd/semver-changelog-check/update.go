@@ -61,7 +61,8 @@ func runUpdate() int {
 		fmt.Fprintln(os.Stderr, "error: replacing binary:", err)
 		return 1
 	}
-	fmt.Printf("Updated to v%s. Run semver-changelog-check --version to confirm.\n", latest)
+	ensureShortName()
+	fmt.Printf("Updated to v%s. Run svc-check --version to confirm.\n", latest)
 	return 0
 }
 
@@ -233,4 +234,25 @@ func compareVersions(a, b string) int {
 		}
 	}
 	return 0
+}
+
+// ensureShortName creates the svc-check symlink next to the binary when
+// it is missing, so updating an older install also gains the short
+// name. Best effort: a failure here never fails the update.
+func ensureShortName() {
+	if runtime.GOOS == "windows" {
+		return
+	}
+	self, err := os.Executable()
+	if err != nil {
+		return
+	}
+	if resolved, err := filepath.EvalSymlinks(self); err == nil {
+		self = resolved
+	}
+	link := filepath.Join(filepath.Dir(self), "svc-check")
+	if _, err := os.Lstat(link); err == nil {
+		return
+	}
+	_ = os.Symlink(filepath.Base(self), link)
 }

@@ -15,7 +15,7 @@ import (
 	"github.com/fraconca/semver-changelog-check/internal/semver"
 )
 
-const version = "0.3.0"
+const version = "0.3.1"
 
 func main() {
 	// Invoked as svc-check, the short name means "check": svc-check alone
@@ -65,7 +65,7 @@ func main() {
 }
 
 func usage() {
-	fmt.Fprintf(os.Stderr, `Usage: semver-changelog-check <command> [arguments]
+	fmt.Fprintf(os.Stderr, `Usage: svc-check [command] [arguments]
 
 Commands:
   init [path]             Create a starter CHANGELOG.md in Keep a Changelog format
@@ -87,13 +87,13 @@ Flags for release:
   --dry-run               Print the result instead of writing the file
 
 Examples:
-  semver-changelog-check check
-  semver-changelog-check next
-  semver-changelog-check release --dry-run
-  semver-changelog-check release --version 1.3.0 --date 2026-12-15
-  semver-changelog-check version v1.2.3-rc.1+build.5
-  semver-changelog-check compare 1.0.0-alpha 1.0.0
-  semver-changelog-check bump minor 1.2.3
+  svc-check check
+  svc-check next
+  svc-check release --dry-run
+  svc-check release --version 1.3.0 --date 2026-12-15
+  svc-check version v1.2.3-rc.1+build.5
+  svc-check compare 1.0.0-alpha 1.0.0
+  svc-check bump minor 1.2.3
 `)
 }
 
@@ -169,7 +169,7 @@ func runNext(args []string) error {
 
 func runVersion(args []string) error {
 	if len(args) != 1 {
-		return fmt.Errorf("usage: semver-changelog-check version <v>")
+		return fmt.Errorf("usage: svc-check version <v>")
 	}
 	v, err := semver.Parse(args[0])
 	if err != nil {
@@ -181,7 +181,7 @@ func runVersion(args []string) error {
 
 func runCompare(args []string) error {
 	if len(args) != 2 {
-		return fmt.Errorf("usage: semver-changelog-check compare <a> <b>")
+		return fmt.Errorf("usage: svc-check compare <a> <b>")
 	}
 	a, err := semver.Parse(args[0])
 	if err != nil {
@@ -197,7 +197,7 @@ func runCompare(args []string) error {
 
 func runBump(args []string) error {
 	if len(args) != 2 {
-		return fmt.Errorf("usage: semver-changelog-check bump <major|minor|patch> <v>")
+		return fmt.Errorf("usage: svc-check bump <major|minor|patch> <v>")
 	}
 	v, err := semver.Parse(args[1])
 	if err != nil {
@@ -271,9 +271,9 @@ func readChangelog(path string) ([]byte, error) {
 			return nil, fmt.Errorf("no changelog found at %s\n\n"+
 				"This directory does not have one yet, or you are not at the project root.\n"+
 				"Create a starter file with:\n\n"+
-				"  semver-changelog-check init\n\n"+
+				"  svc-check init\n\n"+
 				"Or point at an existing file:\n\n"+
-				"  semver-changelog-check check path/to/CHANGELOG.md", path)
+				"  svc-check path/to/CHANGELOG.md", path)
 		}
 		return nil, fmt.Errorf("could not read %s: %w", path, err)
 	}
@@ -305,6 +305,6 @@ func runInit(args []string) error {
 	if err := os.WriteFile(path, []byte(starterChangelog), 0o644); err != nil {
 		return fmt.Errorf("could not create %s: %w", path, err)
 	}
-	fmt.Printf("Created %s\n\nNext steps:\n  semver-changelog-check check\n  semver-changelog-check release --dry-run\n", path)
+	fmt.Printf("Created %s\n\nNext steps:\n  svc-check check\n  svc-check release --dry-run\n", path)
 	return nil
 }
