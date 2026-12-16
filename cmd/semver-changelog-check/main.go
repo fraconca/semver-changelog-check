@@ -15,7 +15,7 @@ import (
 	"github.com/fraconca/semver-changelog-check/internal/semver"
 )
 
-const version = "0.2.0"
+const version = "0.3.0"
 
 func main() {
 	// Invoked as svc-check, the short name means "check": svc-check alone
