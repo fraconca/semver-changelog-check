@@ -8,10 +8,31 @@ is the executable companion to those three ideas: it validates your
 `CHANGELOG.md`, checks version precedence and suggests the next version
 from what is sitting in `Unreleased`.
 
-## Usage
+## Install
+
+One line, no Go required (macOS and Linux). The installer detects your
+OS and architecture, downloads the release binary, verifies its SHA-256
+checksum and installs it to `~/.local/bin`:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/fraconca/semver-changelog-check/main/install.sh | sh
+```
+
+With Go installed:
 
 ```bash
 go install github.com/fraconca/semver-changelog-check/cmd/semver-changelog-check@latest
+```
+
+Windows binaries are on the releases page. To update later:
+
+```bash
+semver-changelog-check update
+```
+
+## Usage
+
+```bash
 
 semver-changelog-check check              # validate ./CHANGELOG.md
 semver-changelog-check check --json       # same, as JSON for CI
