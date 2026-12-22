@@ -60,6 +60,7 @@ func Parse(content string) *Document {
 	var current *Release
 	currentCategory := ""
 	seenVersions := map[string]int{}
+	var links []linkDef
 
 	flush := func() {
 		if current != nil {
@@ -128,6 +129,10 @@ func Parse(content string) *Document {
 		case strings.HasPrefix(line, "- ") && current != nil && currentCategory != "":
 			entry := strings.TrimSpace(strings.TrimPrefix(line, "- "))
 			current.Categories[currentCategory] = append(current.Categories[currentCategory], entry)
+
+		case linkDefLine.MatchString(line):
+			m := linkDefLine.FindStringSubmatch(line)
+			links = append(links, linkDef{label: m[1], url: m[2], line: lineNo})
 		}
 	}
 	flush()
@@ -158,6 +163,8 @@ func Parse(content string) *Document {
 					versions[i], versions[i-1])})
 		}
 	}
+
+	validateLinks(doc, links)
 
 	sort.SliceStable(doc.Problems, func(i, j int) bool {
 		return doc.Problems[i].Line < doc.Problems[j].Line

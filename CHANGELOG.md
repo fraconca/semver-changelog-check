@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Compare-tag link validation in `check`: when a changelog carries
+  version links, every section must have one, `Unreleased` must
+  compare from the latest release to `HEAD`, and each release must
+  compare from the previous one. `release` now moves the
+  `Unreleased` link and generates the new release link, preserving
+  the repository and tag prefix already in the file. Changelogs
+  without links stay valid and untouched.
+
 ## [0.3.1] - 2026-12-16
 
 ### Fixed
@@ -53,3 +63,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   ordering and build metadata handling.
 - Unit tests for the semver.org precedence chain, invalid versions,
   changelog problems and next-version suggestions.
+
+[Unreleased]: https://github.com/fraconca/semver-changelog-check/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/fraconca/semver-changelog-check/compare/v0.3.0...v0.3.1
+[0.3.0]: https://github.com/fraconca/semver-changelog-check/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/fraconca/semver-changelog-check/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/fraconca/semver-changelog-check/releases/tag/v0.1.0

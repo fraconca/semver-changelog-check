@@ -13,9 +13,10 @@ import (
 // manual edit every Keep a Changelog release starts with.
 //
 // The rest of the document is preserved verbatim: only the two
-// headings are inserted, so hand-written prose, entry wording and
-// link references survive untouched. Compare-tag links are not
-// rewritten; validating and updating them is a separate roadmap item.
+// headings are inserted, so hand-written prose and entry wording
+// survive untouched. When the changelog carries compare-tag links,
+// the Unreleased link is moved to the new release and the new
+// release gets its own link; without links, none are invented.
 //
 // It refuses to guess when the document is already invalid, when
 // Unreleased has no entries, or when version does not move past the
@@ -81,7 +82,11 @@ func PromoteUnreleased(content string, version semver.Version, date string) (str
 	if !strings.HasSuffix(result, "\n") {
 		result += "\n"
 	}
-	return result, nil
+	var previous *semver.Version
+	if latest, ok := doc.LatestRelease(); ok {
+		previous = &latest
+	}
+	return updateLinksForRelease(result, version, previous), nil
 }
 
 func trimBlankLines(lines []string) []string {
