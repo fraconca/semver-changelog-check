@@ -134,6 +134,13 @@ Every subcommand works under both names. `svc-check` alone is
   Deprecated, Removed, Fixed, Security.
 - No duplicate release versions.
 - Releases in newest-first order.
+- Compare-tag links, when the file carries them. Links are opt-in: a
+  changelog with no version links is valid. Once one exists, every
+  section needs one, `[Unreleased]` must compare from the latest
+  release to `HEAD`, each release must compare from the previous
+  release (the oldest may use a `releases/tag` URL), and all of them
+  must point at the same repository. Tags may carry a `v` prefix or
+  not, as long as the versions match the headings.
 
 Problems are printed one per line, with line numbers, and the exit
 code is non-zero, so it drops straight into CI:
@@ -171,8 +178,12 @@ version was suggested.
 
 `release` promotes the `Unreleased` entries into a dated version
 section and leaves a fresh empty `Unreleased` above it, preserving the
-rest of the file verbatim: prose, entry wording and links are
-untouched.
+rest of the file verbatim: prose and entry wording are untouched. When
+the file carries compare-tag links, the `[Unreleased]` link is moved
+to compare from the new release and the new release gets its own
+compare link against the previous one (a `releases/tag` link for the
+first release), keeping the repository and tag prefix already in the
+file. Without links, none are invented.
 
 ```bash
 svc-check release --dry-run   # preview, writes nothing
@@ -250,8 +261,6 @@ Layout:
 
 ## Roadmap
 
-- Compare-tag links validation (`[1.2.0]: https://.../compare/...`),
-  and generating the new link on `release`.
 - Conventional Commits cross-check against changelog entries.
 - Reusable GitHub Action wrapping `check`.
 
