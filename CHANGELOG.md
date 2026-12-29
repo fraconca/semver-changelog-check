@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `commits` command cross-checking Conventional Commit subjects
+  (stdin or `--file`, `--json` supported) against the `Unreleased`
+  section: `feat` needs an Added entry, `fix` a Fixed one, `perf` a
+  Changed one, `security` a Security one, and a breaking `!` commit
+  a Changed or Removed announcement. Internal types need no entry,
+  merge commits are skipped, malformed subjects and unknown types
+  are reported with line numbers, and empty input errors with the
+  `git log` command to produce subjects instead of passing silently.
 - Compare-tag link validation in `check`: when a changelog carries
   version links, every section must have one, `Unreleased` must
   compare from the latest release to `HEAD`, and each release must

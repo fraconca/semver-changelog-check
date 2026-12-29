@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"time"
@@ -22,7 +23,7 @@ func main() {
 	// validates ./CHANGELOG.md, svc-check --json and svc-check path work
 	// too, and every subcommand remains available.
 	if filepath.Base(os.Args[0]) == "svc-check" {
-		known := map[string]bool{"init": true, "check": true, "next": true, "release": true, "version": true, "compare": true, "bump": true, "update": true, "--version": true, "-version": true, "-h": true, "--help": true, "help": true}
+		known := map[string]bool{"init": true, "check": true, "next": true, "release": true, "commits": true, "version": true, "compare": true, "bump": true, "update": true, "--version": true, "-version": true, "-h": true, "--help": true, "help": true}
 		if len(os.Args) < 2 || !known[os.Args[1]] {
 			os.Args = append([]string{os.Args[0], "check"}, os.Args[1:]...)
 		}
@@ -41,6 +42,8 @@ func main() {
 		err = runNext(os.Args[2:])
 	case "release":
 		err = runRelease(os.Args[2:])
+	case "commits":
+		err = runCommits(os.Args[2:])
 	case "version":
 		err = runVersion(os.Args[2:])
 	case "compare":
@@ -72,6 +75,7 @@ Commands:
   check [path]            Validate a CHANGELOG.md (default: CHANGELOG.md)
   next [path]             Suggest the next version from the Unreleased section
   release [path]          Move Unreleased into a dated release section
+  commits [path]          Cross-check Conventional Commits against Unreleased
   version <v>             Validate and normalize a semantic version
   compare <a> <b>         Print -1, 0 or 1 by SemVer precedence
   update                  Update to the latest release
@@ -79,6 +83,10 @@ Commands:
                           Print the next version after a bump
 
 Flags for check/next:
+  --json                  Print the result as JSON
+
+Flags for commits:
+  --file <path>           Read commit subjects from a file instead of stdin
   --json                  Print the result as JSON
 
 Flags for release:
@@ -90,6 +98,7 @@ Examples:
   svc-check check
   svc-check next
   svc-check release --dry-run
+  git log --format=%%s v1.2.0..HEAD | svc-check commits
   svc-check release --version 1.3.0 --date 2026-12-15
   svc-check version v1.2.3-rc.1+build.5
   svc-check compare 1.0.0-alpha 1.0.0
@@ -259,6 +268,70 @@ func runRelease(args []string) error {
 		return err
 	}
 	fmt.Printf("%s: released %s on %s\n", path, version, *dateFlag)
+	return nil
+}
+
+// runCommits cross-checks Conventional Commit subjects, one per line
+// on stdin or in --file, against the Unreleased section: a feat with
+// no Added entry ships unannounced, and this says so before release.
+func runCommits(args []string) error {
+	fs := flag.NewFlagSet("commits", flag.ContinueOnError)
+	fileFlag := fs.String("file", "", "read commit subjects from this file instead of stdin")
+	asJSON := fs.Bool("json", false, "print the result as JSON")
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	path := "CHANGELOG.md"
+	if fs.NArg() > 0 {
+		path = fs.Arg(0)
+	}
+	content, err := readChangelog(path)
+	if err != nil {
+		return err
+	}
+	var subjects []byte
+	if *fileFlag != "" {
+		subjects, err = os.ReadFile(*fileFlag)
+		if err != nil {
+			return fmt.Errorf("could not read commit subjects from %s: %w", *fileFlag, err)
+		}
+	} else {
+		subjects, err = io.ReadAll(os.Stdin)
+		if err != nil {
+			return fmt.Errorf("could not read commit subjects from stdin: %w", err)
+		}
+	}
+	commits, problems := changelog.ParseCommits(string(subjects))
+	if len(commits) == 0 && len(problems) == 0 {
+		return fmt.Errorf("no commit subjects received; pipe them in, one per line:\n\n" +
+			"  git log --format=%%s v1.2.0..HEAD | svc-check commits\n\n" +
+			"or pass --file subjects.txt")
+	}
+	doc := changelog.Parse(string(content))
+	problems = append(problems, doc.Problems...)
+	problems = append(problems, doc.CrossCheckCommits(commits)...)
+	if *asJSON {
+		out := map[string]any{
+			"path":     path,
+			"valid":    len(problems) == 0,
+			"commits":  len(commits),
+			"problems": problems,
+		}
+		enc := json.NewEncoder(os.Stdout)
+		enc.SetIndent("", "  ")
+		if err := enc.Encode(out); err != nil {
+			return err
+		}
+	} else if len(problems) == 0 {
+		fmt.Printf("%s: OK (%d commits cross-checked against Unreleased)\n", path, len(commits))
+	} else {
+		for _, p := range problems {
+			fmt.Printf("%s: %s\n", path, p)
+		}
+	}
+	if len(problems) > 0 {
+		os.Exit(1)
+	}
 	return nil
 }
 
