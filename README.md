@@ -117,6 +117,7 @@ Every subcommand works under both names. `svc-check` alone is
 | `svc-check [path] [--json]` | Same as `svc-check` |
 | `svc-check next [path] [--json]` | Suggest the next version from `Unreleased` |
 | `svc-check release [--version X.Y.Z] [--date YYYY-MM-DD] [--dry-run]` | Promote `Unreleased` into a dated release section |
+| `svc-check commits [path] [--file subjects.txt] [--json]` | Cross-check Conventional Commits against `Unreleased` |
 | `svc-check version <v>` | Parse and normalise a version |
 | `svc-check compare <a> <b>` | Print `-1`, `0` or `1` by SemVer precedence |
 | `svc-check bump <major\|minor\|patch> <v>` | Print the bumped version |
@@ -173,6 +174,38 @@ The suggestion is a starting point for a human decision, not release
 automation: only you know whether a change truly breaks your
 consumers. `--json` includes the reasoning, so scripts can show why a
 version was suggested.
+
+## Cross-checking commits
+
+A changelog entry forgotten is a change shipped unannounced. `commits`
+reads Conventional Commit subjects, one per line, and checks that
+every user-facing commit has a home in `Unreleased`:
+
+```bash
+git log --format=%s v0.3.1..HEAD | svc-check commits
+svc-check commits --file subjects.txt --json
+```
+
+| Commit | Needs an `Unreleased` entry under |
+|---|---|
+| `feat` | Added |
+| `fix` | Fixed |
+| `perf` | Changed |
+| `security` | Security |
+| any type with `!` | Changed or Removed |
+| `docs`, `style`, `refactor`, `test`, `build`, `ci`, `chore`, `revert` | none, internal work |
+
+`security` is not a Conventional Commits type; it is accepted as an
+extension because it is the only way to signal the Security category
+from a commit. Merge commits are skipped, since Git writes those
+subjects, not the author. Malformed subjects and unknown types are
+reported with line numbers.
+
+The check is category presence, not one entry per commit, because
+entries legitimately group several commits. The reverse direction is
+not checked either: an `Unreleased` entry may describe work whose
+commits fall outside the range you fed in. Empty input is an error
+with the command to produce subjects, never a silent pass.
 
 ## Releasing
 
@@ -261,7 +294,6 @@ Layout:
 
 ## Roadmap
 
-- Conventional Commits cross-check against changelog entries.
 - Reusable GitHub Action wrapping `check`.
 
 ## License
