@@ -1,0 +1,63 @@
+name: svc-check changelog validation
+description: Validate a Keep a Changelog CHANGELOG.md with svc-check (SemVer headings, ISO 8601 dates, standard categories, compare-tag links).
+author: Flávio Conca
+branding:
+  icon: check-circle
+  color: green
+
+inputs:
+  changelog-path:
+    description: Path to the changelog to validate, relative to the workspace.
+    required: false
+    default: CHANGELOG.md
+  version:
+    description: >-
+      Release of svc-check to install, as a tag such as v0.3.1, or "latest".
+      Leave empty to install the release matching the ref this action was
+      pinned to (for example @v0.3.1 installs v0.3.1); when the action is
+      pinned to a branch, the latest release is installed.
+    required: false
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - name: Install svc-check
+      shell: bash
+      env:
+        VERSION_INPUT: ${{ inputs.version }}
+        ACTION_REF: ${{ github.action_ref }}
+        INSTALL_DIR: ${{ runner.temp }}/svc-check-bin
+      run: |
+        set -euo pipefail
+        version="$VERSION_INPUT"
+        if [ -z "$version" ]; then
+          case "$ACTION_REF" in
+            v[0-9]*.[0-9]*.[0-9]*) version="$ACTION_REF" ;;
+            *) version="latest" ;;
+          esac
+        fi
+        case "$version" in
+          latest) ;;
+          v[0-9]*.[0-9]*.[0-9]*)
+            if ! printf '%s' "$version" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$'; then
+              echo "::error::version '$version' is not a release tag. Use a tag such as v0.3.1, or latest."
+              exit 2
+            fi
+            ;;
+          *)
+            echo "::error::version '$version' is not a release tag. Use a tag such as v0.3.1, or latest."
+            exit 2
+            ;;
+        esac
+        # install.sh ships with this action, verifies the release checksum,
+        # and supports Linux and macOS runners.
+        VERSION="$version" INSTALL_DIR="$INSTALL_DIR" sh "$GITHUB_ACTION_PATH/install.sh"
+    - name: Validate changelog
+      shell: bash
+      env:
+        CHANGELOG_PATH: ${{ inputs.changelog-path }}
+        INSTALL_DIR: ${{ runner.temp }}/svc-check-bin
+      run: |
+        set -euo pipefail
+        "$INSTALL_DIR/svc-check" check "$CHANGELOG_PATH"

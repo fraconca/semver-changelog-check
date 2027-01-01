@@ -262,15 +262,35 @@ build metadata, as a fresh release should.
 
 ## CI usage
 
+This repository is also a reusable GitHub Action wrapping `check`, so a
+workflow only needs one step after checkout:
+
 ```yaml
-- name: Validate changelog
-  run: |
-    curl -fsSL https://raw.githubusercontent.com/fraconca/semver-changelog-check/main/install.sh | sh
-    svc-check
+- uses: actions/checkout@v4
+- uses: fraconca/semver-changelog-check@main
 ```
 
-Pin a version in CI with `VERSION=v0.3.0` before the installer if you
-want reproducible builds.
+Once a release containing the action is published, pinning the action
+to that release tag installs the same release of the binary,
+checksum-verified, so the check is reproducible; pinned to a branch, it
+installs the latest release. Two optional inputs adjust it:
+
+```yaml
+- uses: fraconca/semver-changelog-check@main
+  with:
+    changelog-path: docs/CHANGELOG.md  # default: CHANGELOG.md
+    version: v0.3.1                    # default: the pinned tag, else latest
+```
+
+`version` accepts a release tag such as `v0.3.1`, or `latest`; anything
+else fails with a message saying what to pass instead. The action runs
+on Linux and macOS runners, the platforms the installer supports, and
+the step fails with exit code 1 listing every problem found, exactly
+like `svc-check check` locally.
+
+Outside GitHub Actions, the one-line installer from the Installation
+section works in any CI: pin it with `VERSION=v0.3.1` for reproducible
+builds, then run `svc-check`.
 
 ## Development
 
@@ -291,10 +311,6 @@ Layout:
   suggestion and release promotion.
 - `install.sh`, `scripts/build-release.sh` — one-line installer and
   the five-platform release build (macOS, Linux, Windows).
-
-## Roadmap
-
-- Reusable GitHub Action wrapping `check`.
 
 ## License
 
