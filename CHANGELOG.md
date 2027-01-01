@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Reusable GitHub Action (`action.yml`) wrapping `check`: one
+  `uses:` step after checkout validates the changelog, installing the
+  checksum-verified binary release matching the pinned tag, or the
+  latest release when pinned to a branch. Optional `changelog-path`
+  and `version` inputs; an invalid `version` fails saying what to
+  pass instead. Linux and macOS runners.
 - `commits` command cross-checking Conventional Commit subjects
   (stdin or `--file`, `--json` supported) against the `Unreleased`
   section: `feat` needs an Added entry, `fix` a Fixed one, `perf` a
